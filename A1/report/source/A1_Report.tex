@@ -1,0 +1,101 @@
+\documentclass[a4paper,10pt,conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx,booktabs,tabularx,hyperref}
+\title{A1 | Breast Cancer Classification}
+\author{\IEEEauthorblockN{AI-101 Project}
+\IEEEauthorblockA{\\
+https://github.com/ahsuuh-dashboard/AI101-ML-MODELTRAINNING-01-70178253}}
+\begin{document}
+\maketitle
+\subsection*{I. Introduction}
+Missed malignancies motivate comparing classifiers at both their default and recall-oriented operating points. RBF SVM led cross-validation. Its training-selected threshold produced held-out malignant recall of 0.929.
+
+\subsection*{II. Problem Statement}
+The input is a vector of quantitative cell-nucleus measurements. The target is malignant (positive) or benign. Model selection uses malignant F1, with recall and ROC-AUC reported alongside it.
+
+\subsection*{III. Dataset Used}
+The Breast Cancer Wisconsin (Diagnostic) dataset [1] contains measurements extracted from digitized fine-needle aspirate images. Ten properties of the nuclei are summarized as mean, standard error and worst. The data were loaded from scikit-learn [2].
+
+\subsection*{IV. Dataset Statistics}
+\par\smallskip{\scriptsize
+\setlength{\tabcolsep}{2pt}\noindent\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Property & Value \\
+\midrule
+Samples & 569 \\
+Numeric predictors & 30 \\
+Benign / malignant & 357 / 212 \\
+Missing values & 0 \\
+Training / test & 455 / 114 \\
+\bottomrule\end{tabularx}}\par\smallskip
+\begin{center}\includegraphics[width=.84\columnwidth]{../../figures/eda.png}
+\par{\footnotesize Fig. 1. Training label counts and correlations. Radius, perimeter and area are strongly correlated.}\end{center}
+\subsection*{V. Methodology}
+\textbf{A. Learning setting.} Logistic regression provides a linear baseline. The RBF SVM models nonlinear separation, and the forest captures feature interactions.
+
+\textbf{B. Data split.} A stratified 80/20 split used seed 42. Standardization was fit inside each training fold. Model selection used stratified five-fold F1. Nested out-of-fold probabilities set the highest cutoff at or below 0.5 with training recall of at least 0.95.
+
+\textbf{C. Parameter settings.} Grid search tuned the SVM and forest. The forest used 150 trees.
+
+\par\smallskip{\scriptsize
+\setlength{\tabcolsep}{2pt}\noindent\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Model & Search & Selected \\
+\midrule
+Logistic & Fixed C=1 & C=1.0 \\
+RBF SVM & C: .1, 1, 10, 100; gamma: scale, .005, .05 & C=10, gamma=scale \\
+Forest & Depth: 4, 8, none; leaf: 1, 3, 6 & max\_depth=8, min\_samples\_leaf=1 \\
+\bottomrule\end{tabularx}}\par\smallskip
+\subsection*{VI. Results and Analysis}
+\par\smallskip{\scriptsize
+\setlength{\tabcolsep}{2pt}\noindent\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Model & Mean F1 & SD \\
+\midrule
+Logistic regression & 0.964 & 0.021 \\
+RBF SVM & 0.967 & 0.011 \\
+Random forest & 0.952 & 0.021 \\
+\bottomrule\end{tabularx}}\par\smallskip
+The training-only cutoff was 0.450, with out-of-fold recall 0.953. OOF precision changed from 0.982 to 0.976. The test set was reserved for final evaluation.
+
+\subsection*{VI. Results and Analysis (continued)}
+\par\smallskip{\scriptsize
+\setlength{\tabcolsep}{2pt}\noindent\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Model & Acc. & Prec. & Recall & F1 & AUC \\
+\midrule
+Logistic & 0.965 & 0.975 & 0.929 & 0.951 & 0.996 \\
+RBF SVM & 0.974 & 1.000 & 0.929 & 0.963 & 0.993 \\
+Forest & 0.965 & 1.000 & 0.905 & 0.950 & 0.994 \\
+Lower cutoff & 0.974 & 1.000 & 0.929 & 0.963 & 0.993 \\
+Filtered & 0.974 & 1.000 & 0.929 & 0.963 & 0.992 \\
+\bottomrule\end{tabularx}}\par\smallskip
+\begin{center}\includegraphics[width=.84\columnwidth]{../../figures/evaluation.png}
+\par{\footnotesize Fig. 2. Test ROC curves and confusion matrix at the selected operating point.}\end{center}
+\par\smallskip{\scriptsize
+\setlength{\tabcolsep}{2pt}\noindent\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Operating point & TN & FP & FN & TP \\
+\midrule
+Default & 72 & 0 & 3 & 39 \\
+Recall cutoff & 72 & 0 & 3 & 39 \\
+\bottomrule\end{tabularx}}\par\smallskip
+At the selected cutoff, false negatives were 3 compared with 3 at default, and false positives were 0 compared with 0. Precision changed by +0.0 percentage points. The held-out recall fell short of the 0.95 target. A benign-only rule reaches 63.2\% test accuracy while missing every malignancy.
+
+\subsection*{Feature contribution and ablation}
+The leading fitted feature scores were worst texture (0.040), mean concavity (0.013), radius error (0.010), worst concavity (0.009). For an RBF SVM these are training permutation F1 drops, since the kernel has no linear coefficients. Correlated measurements can substitute for one another.
+
+A training-only |r| \(\geq\) 0.95 filter removed 6 predictors using the same model settings. Test F1 changed from 0.963 to 0.963, and AUC from 0.993 to 0.992. The single split leaves uncertainty about stability across samples.
+
+\subsection*{VII. Conclusion}
+RBF SVM led the cross-validation comparison. The recall-oriented cutoff produced 0.929 recall and 1.000 precision on the test set. An external dataset would be needed to estimate transportability.
+
+\subsection*{AI Use Disclosure}
+OpenAI Codex (GPT-6) generated the experimental code, report draft and accompanying documentation. The student should rerun the notebook and verify each result before submission.
+
+\subsection*{References}
+[1] W. Wolberg et al., Breast Cancer Wisconsin (Diagnostic), UCI ML Repository, 1993. doi:10.24432/C5DW2B. CC BY 4.0.
+
+[2] F. Pedregosa et al., Scikit-learn: Machine Learning in Python, JMLR, 2011.
+
+\end{document}

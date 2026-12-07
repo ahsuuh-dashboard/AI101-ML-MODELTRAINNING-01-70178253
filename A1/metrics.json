@@ -1,0 +1,102 @@
+{
+  "cv": {
+    "Logistic regression": [
+      0.9640480895915677,
+      0.020700447685741707,
+      {
+        "model__C": 1.0
+      }
+    ],
+    "RBF SVM": [
+      0.9674103219883271,
+      0.011403901370347781,
+      {
+        "model__C": 10,
+        "model__gamma": "scale"
+      }
+    ],
+    "Random forest": [
+      0.9519447457150247,
+      0.020731700210767687,
+      {
+        "model__max_depth": 8,
+        "model__min_samples_leaf": 1
+      }
+    ]
+  },
+  "results": {
+    "Logistic regression": {
+      "accuracy": 0.9649122807017544,
+      "precision": 0.975,
+      "recall": 0.9285714285714286,
+      "f1": 0.9512195121951219,
+      "auc": 0.996031746031746,
+      "tn": 71,
+      "fp": 1,
+      "fn": 3,
+      "tp": 39
+    },
+    "RBF SVM": {
+      "accuracy": 0.9736842105263158,
+      "precision": 1.0,
+      "recall": 0.9285714285714286,
+      "f1": 0.9629629629629629,
+      "auc": 0.9927248677248677,
+      "tn": 72,
+      "fp": 0,
+      "fn": 3,
+      "tp": 39
+    },
+    "Random forest": {
+      "accuracy": 0.9649122807017544,
+      "precision": 1.0,
+      "recall": 0.9047619047619048,
+      "f1": 0.95,
+      "auc": 0.9940476190476191,
+      "tn": 72,
+      "fp": 0,
+      "fn": 4,
+      "tp": 38
+    },
+    "Recall threshold": {
+      "accuracy": 0.9736842105263158,
+      "precision": 1.0,
+      "recall": 0.9285714285714286,
+      "f1": 0.9629629629629629,
+      "auc": 0.9927248677248677,
+      "tn": 72,
+      "fp": 0,
+      "fn": 3,
+      "tp": 39
+    },
+    "Correlation ablation": {
+      "accuracy": 0.9736842105263158,
+      "precision": 1.0,
+      "recall": 0.9285714285714286,
+      "f1": 0.9629629629629629,
+      "auc": 0.9923941798941798,
+      "tn": 72,
+      "fp": 0,
+      "fn": 3,
+      "tp": 39
+    }
+  },
+  "selected": "RBF SVM",
+  "threshold": 0.44970469781465294,
+  "oof_recall": 0.9529411764705882,
+  "oof_precision_default": 0.9817073170731707,
+  "oof_precision_selected": 0.9759036144578314,
+  "importance": {
+    "worst texture": 0.04007809942877078,
+    "mean concavity": 0.012874809816421992,
+    "radius error": 0.009871278796156716,
+    "worst concavity": 0.00891671344037511,
+    "concavity error": 0.006555854670199664,
+    "fractal dimension error": 0.005689033819512736
+  },
+  "dropped": 6,
+  "train_n": 455,
+  "test_n": 114,
+  "missing": 0,
+  "majority": 0.631578947368421
+}
