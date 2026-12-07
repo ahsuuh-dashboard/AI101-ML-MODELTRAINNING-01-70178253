@@ -1,0 +1,106 @@
+\documentclass[a4paper,10pt,conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx,booktabs,tabularx,hyperref}
+\title{B3 | Clothing Review Rating Prediction}
+\author{\IEEEauthorblockN{AI-101 Project}
+\IEEEauthorblockA{\\
+https://github.com/ahsuuh-dashboard/AI101-ML-MODELTRAINNING-01-70178253}}
+\begin{document}
+\maketitle
+\subsection*{I. Introduction}
+Star prediction can help summarize customer feedback at scale. The validation-selected Logistic regression (weighted) achieved test macro-F1 of 0.493.
+
+\subsection*{II. Problem Statement}
+Predict an ordered rating from the review and product/customer fields. Macro-F1 weights each class equally, and ordinal MAE measures error in stars.
+
+\subsection*{III. Dataset Used}
+The Women's E-Commerce Clothing Reviews dataset contains anonymized customer reviews with product categories and reviewer age [1]. The experiment used a public CSV mirror [2]. The original Kaggle release is CC0 1.0.
+
+Empty review texts were removed and the title and review were concatenated. Recommended IND was excluded because it is elicited alongside the target rating.
+
+\subsection*{IV. Dataset Statistics}
+\par\smallskip{\scriptsize
+\setlength{\tabcolsep}{2pt}\noindent\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Property & Value \\
+\midrule
+Raw / retained & 23,486 / 22,641 \\
+Missing reviews & 845 \\
+Ratings 1--5 & 821 / 1549 / 2823 / 4908 / 12540 \\
+Train / validation / test & 15,848 / 3,396 / 3,397 \\
+Mean train words / terms & 60.2 / 20,000 \\
+\bottomrule\end{tabularx}}\par\smallskip
+\begin{center}\includegraphics[width=.84\columnwidth]{../../figures/eda.png}
+\par{\footnotesize Fig. 1. Training ratings, review length, age and department.}\end{center}
+\subsection*{V. Methodology}
+\textbf{A. Learning setting.} Supervised multiclass classification compares logistic regression, linear SVM and random forest, with and without balanced weights.
+
+\textbf{B. Data split.} A stratified 70/15/15 split used seed 42. Validation macro-F1 selected hyperparameters and the final model. The train-fitted pipeline uses unigram/bigram TF-IDF, median-imputed and scaled numeric features and one-hot categories with unknowns ignored.
+
+\textbf{C. Parameter settings.} TF-IDF uses min\_df=3, sublinear TF, and a 20,000-term cap. The numeric features are age, log(1 + feedback count), and review word count. The forest used 100 trees and minimum leaf size 2.
+
+\par\smallskip{\scriptsize
+\setlength{\tabcolsep}{2pt}\noindent\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Model and weights & Grid & Selected \\
+\midrule
+Logistic regression & .5 / 2 & 2.0 \\
+Logistic regression (w) & .5 / 2 & 2.0 \\
+Linear SVM & .25 / 1 & 1.0 \\
+Linear SVM (w) & .25 / 1 & 0.25 \\
+Random forest & 35 / none & None \\
+Random forest (w) & 35 / none & 35 \\
+\bottomrule\end{tabularx}}\par\smallskip
+\subsection*{VI. Results and Analysis}
+\par\smallskip{\scriptsize
+\setlength{\tabcolsep}{2pt}\noindent\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Model & Acc. & Macro & Weighted & MAE \\
+\midrule
+LR & 0.657 & 0.447 & 0.633 & 0.430 \\
+LR (w) & 0.640 & 0.493 & 0.648 & 0.439 \\
+SVM & 0.646 & 0.435 & 0.625 & 0.451 \\
+SVM (w) & 0.656 & 0.483 & 0.649 & 0.432 \\
+RF & 0.581 & 0.214 & 0.462 & 0.708 \\
+RF (w) & 0.606 & 0.448 & 0.601 & 0.506 \\
+structured & 0.277 & 0.200 & 0.318 & 1.476 \\
+text & 0.640 & 0.492 & 0.648 & 0.441 \\
+\bottomrule\end{tabularx}}\par\smallskip
+\subsection*{VI. Results and Analysis (continued)}
+\begin{center}\includegraphics[width=.84\columnwidth]{../../figures/confusion.png}
+\par{\footnotesize Fig. 2. Test confusion matrix for the validation-selected model.}\end{center}
+Held-out recall for stars 1--5 was 0.455, 0.349, 0.443, 0.483, 0.794. See the notebook for recall by rating for all runs.
+
+The most frequent adjacent swap was 4 / 5 (544 errors). Ratings are ordered, so fuzzy boundaries between adjacent scores can create errors even when sentiment is correctly identified.
+
+Adding structured features changed macro-F1 by +0.001 relative to text alone. Structured-only macro-F1 was 0.200.
+
+\par\smallskip{\scriptsize
+\setlength{\tabcolsep}{2pt}\noindent\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Three-class approach & Accuracy & Macro-F1 \\
+\midrule
+mapped five-class & 0.820 & 0.633 \\
+trained three-class & 0.821 & 0.647 \\
+\bottomrule\end{tabularx}}\par\smallskip
+On identical three-class labels, direct training increased macro-F1 by +0.014 relative to mapping five-way predictions. The coarser target can support sentiment triage when the business does not need exact stars.
+
+\subsection*{Error examples}
+\textbf{Actual 5, predicted 4 stars.} ``the fringe was too long'' The reviewer praised the dress and adapted by choosing a petite size. The fit complaint could make the sentiment resemble a four-star review.
+
+\textbf{Actual 5, predicted 3 stars.} ``i'm returning the jacket'' The sizing complaint and return are strong negative cues, even though the reviewer liked the jacket and awarded five stars.
+
+\textbf{Actual 4, predicted 1 stars.} ``otherwise - love it!'' The review has a strong fit complaint and a short positive qualifier. The model appears to have weighted the complaint more heavily.
+
+\subsection*{VII. Conclusion}
+Logistic regression (weighted) was selected on validation macro-F1. The held-out ordinal MAE of 0.439 stars complements class-balanced scoring. Future work could evaluate an ordinal loss.
+
+\subsection*{AI Use Disclosure}
+OpenAI Codex (GPT-6) generated the experimental code, report draft and accompanying documentation. The student should rerun the notebook and verify each result before submission.
+
+\subsection*{References}
+[1] nicapotato, Women's E-Commerce Clothing Reviews, Kaggle.
+
+[2] AFAgarap, ecommerce-reviews-analysis, GitHub CSV mirror.
+
+\end{document}
