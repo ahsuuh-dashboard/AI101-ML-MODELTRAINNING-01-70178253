@@ -1,0 +1,111 @@
+\documentclass[a4paper,10pt,conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx,booktabs,tabularx,hyperref}
+\title{C1 | English-to-Urdu Translation}
+\author{\IEEEauthorblockN{AI-101 Project}
+\IEEEauthorblockA{\\
+https://github.com/ahsuuh-dashboard/AI101-ML-MODELTRAINNING-01-70178253}}
+\begin{document}
+\maketitle
+\begin{figure*}[t]\centering
+\includegraphics[width=.85\textwidth]{../../figures/example_translations.png}
+\caption{Ten held-out translations. Longer cells are excerpted.}\end{figure*}
+\subsection*{I. Introduction}
+English-to-Urdu translation must handle different word orders and rich Urdu morphology. The experiment compares a trained recurrent encoder--decoder and a pretrained translation model under shared evaluation. On the held-out set, GRU beam search scored 2.56 BLEU and MarianMT scored 26.45.
+
+\subsection*{II. Problem Statement}
+Given a sequence of English tokens, generate an Urdu sentence. Compare corpus sacreBLEU and chrF and examine length-sensitive errors.
+
+\subsection*{III. Dataset Used}
+OPUS-100 en--ur [1] draws from heterogeneous parallel corpora, including subtitles and documentation. The dataset card lists the license as unknown. The baseline MarianMT model [2] is Apache 2.0.
+
+\subsection*{IV. Dataset Statistics}
+\par\smallskip{\scriptsize
+\setlength{\tabcolsep}{2pt}\noindent\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Split & Pairs \\
+\midrule
+Training & 50000 \\
+Validation & 1197 \\
+Test & 2000 \\
+Original training & 753913 \\
+After training filters & 381617 \\
+\bottomrule\end{tabularx}}\par\smallskip
+English and Urdu training lengths averaged 15.41 and 16.15 tokens (medians 15 and 16). The uncapped vocabularies had 15,016 and 13,036 types. Test OOV rates were 8.38\% and 6.49\%.
+
+\begin{center}\includegraphics[width=.84\columnwidth]{../../figures/lengths.png}
+\par{\footnotesize Fig. 1. Token lengths for cleaned training pairs.}\end{center}
+\subsection*{V. Methodology}
+\textbf{A. Learning setting.} Train a GRU encoder--decoder with Luong-style projected dot-product attention and teacher forcing. Compare against MarianMT with greedy decoding.
+
+\textbf{B. Data split.} Use official splits and seed 42. Clean training and validation by removing empty pairs, duplicates, length ratios above three, sequences over 30 tokens and targets with no Urdu script. Preserve the official test population and exclude matching held-out pairs from training.
+
+\textbf{C. Parameter settings.} Word tokenization is transparent and supports interpretable attention plots, at the cost of unknown tokens for rare forms.
+
+\par\smallskip{\scriptsize
+\setlength{\tabcolsep}{2pt}\noindent\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Setting & Value \\
+\midrule
+Vocabulary cap & 4,096 each \\
+Embedding / GRU width & 64 / 96 \\
+Optimizer / learning rate & AdamW / .001 \\
+Batch / maximum epochs & 96 / 6 \\
+Early stopping & Validation loss, patience 2 \\
+GRU decoding & Greedy and beam 4 \\
+\bottomrule\end{tabularx}}\par\smallskip
+\subsection*{VI. Results and Analysis}
+Training on Intel Core i5-10210U CPU (Windows 11) took 879.1 seconds. Both models used the same 2000 test pairs.
+
+\par\smallskip{\scriptsize
+\setlength{\tabcolsep}{2pt}\noindent\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Method & sacreBLEU & chrF \\
+\midrule
+GRU greedy & 1.790 & 12.789 \\
+GRU beam-4 & 2.559 & 13.434 \\
+MarianMT greedy & 26.451 & 44.457 \\
+\bottomrule\end{tabularx}}\par\smallskip
+\begin{center}\includegraphics[width=.84\columnwidth]{../../figures/loss.png}
+\par{\footnotesize Fig. 2. Training and validation token loss.}\end{center}
+\begin{center}\includegraphics[width=.84\columnwidth]{../../figures/attention_1.png}
+\par{\footnotesize Fig. 3. Cross-attention for a beam-decoded test example.}\end{center}
+Ten held-out translations and both scoring signatures are saved in the notebook.
+
+In the Book example, the beam GRU substituted a sign for a book, while MarianMT preserved the key noun. In the diplomat example, the GRU repeated unknown tokens, and MarianMT produced an unrelated question. These examples show both vocabulary failures and errors in conveying the source meaning.
+
+\subsection*{VI. Results and Analysis (continued)}
+\par\smallskip{\scriptsize
+\setlength{\tabcolsep}{2pt}\noindent\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Source length & Pairs & Greedy & Beam 4 & Marian \\
+\midrule
+0-10 & 717 & 0.868 & 1.718 & 27.991 \\
+11-20 & 515 & 1.300 & 2.440 & 24.906 \\
+21-30 & 288 & 1.571 & 2.917 & 25.575 \\
+31+ & 480 & 1.922 & 1.895 & 26.928 \\
+\bottomrule\end{tabularx}}\par\smallskip
+GRU beam BLEU was 1.72 for sources up to ten tokens and 1.89 for sources of at least 31 tokens. Long test sentences extend beyond the training length filter, and GRU decoding was capped at 45 steps.
+
+Beam search changed overall GRU BLEU by +0.77. MarianMT scored +23.89 BLEU relative to the GRU beam run. The GRU learned from a capped word vocabulary and a subset of parallel data. MarianMT uses subword segmentation and pretrained parameters.
+
+Beam outputs contained <unk> in 1,216 sentences and repeated a bigram in 931. These automatic markers capture vocabulary and repetition problems. The examples also show how fluent fragments can omit source meaning.
+
+\begin{center}\includegraphics[width=.84\columnwidth]{../../figures/attention_2.png}
+\par{\footnotesize Fig. 4. A second beam-decoded attention example.}\end{center}
+MarianMT training used OPUS material. Domain or sentence overlap with OPUS-100 may affect the measured comparison. A shared official test split makes the scoring procedure comparable, while an independent corpus would help assess overlap.
+
+\subsection*{VII. Conclusion}
+The common held-out split provides a direct comparison under sacreBLEU and chrF. Review the generated translations alongside the corpus metrics.
+
+\subsection*{AI Use Disclosure}
+OpenAI Codex (GPT-6) generated the experimental code, report draft and accompanying documentation. The student should rerun the notebook and verify each result before submission.
+
+\subsection*{References}
+[1] B. Zhang et al., Improving Massively Multilingual Neural Machine Translation and Zero-Shot Translation, ACL 2020. doi:10.18653/v1/2020.acl-main.148.
+
+[2] Helsinki-NLP, opus-mt-en-ur model card, Hugging Face.
+
+[3] M. Post, A Call for Clarity in Reporting BLEU Scores, WMT 2018.
+
+\end{document}

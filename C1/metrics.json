@@ -1,0 +1,116 @@
+{
+  "scores": {
+    "GRU greedy": {
+      "sacreBLEU": 1.7896767053938296,
+      "chrF": 12.78861768168467
+    },
+    "GRU beam-4": {
+      "sacreBLEU": 2.558730081382664,
+      "chrF": 13.43376246249923
+    },
+    "MarianMT greedy": {
+      "sacreBLEU": 26.451111989461335,
+      "chrF": 44.45657506700835
+    }
+  },
+  "buckets": {
+    "0-10": {
+      "n": 717,
+      "GRU greedy": 0.8681900528341912,
+      "GRU beam-4": 1.7182885496055562,
+      "MarianMT greedy": 27.99115279261621
+    },
+    "11-20": {
+      "n": 515,
+      "GRU greedy": 1.3003281063114205,
+      "GRU beam-4": 2.440267475797684,
+      "MarianMT greedy": 24.905818625166447
+    },
+    "21-30": {
+      "n": 288,
+      "GRU greedy": 1.5714066777595939,
+      "GRU beam-4": 2.9171161671367805,
+      "MarianMT greedy": 25.575227287218397
+    },
+    "31-inf": {
+      "n": 480,
+      "GRU greedy": 1.9222088627660232,
+      "GRU beam-4": 1.8948924062004309,
+      "MarianMT greedy": 26.928265152886624
+    }
+  },
+  "hardware": "Intel Core i5-10210U CPU (Windows 11)",
+  "seconds": 879.09,
+  "history": [
+    [
+      5.69515261007415,
+      5.035982357026912
+    ],
+    [
+      4.786854899099076,
+      4.510749643900393
+    ],
+    [
+      4.296868298818976,
+      4.218676975290845
+    ],
+    [
+      3.9730219757841225,
+      4.03683872743648
+    ],
+    [
+      3.749879519675197,
+      3.9165068577418225
+    ],
+    [
+      3.5807998258110323,
+      3.8291185653524122
+    ]
+  ],
+  "epoch_limit": 6,
+  "train_n": 50000,
+  "val_n": 1197,
+  "test_n": 2000,
+  "train_filters": {
+    "original": 753913,
+    "after_empty": 753913,
+    "after_duplicate_or_holdout": 722153,
+    "after_ratio": 715982,
+    "after_too_long": 382945,
+    "after_no_urdu_script": 381617
+  },
+  "val_filters": {
+    "original": 2000,
+    "after_empty": 2000,
+    "after_duplicate_or_holdout": 1817,
+    "after_ratio": 1775,
+    "after_too_long": 1213,
+    "after_no_urdu_script": 1197
+  },
+  "language_stats": {
+    "en": {
+      "mean": 15.41244,
+      "median": 15.0,
+      "raw_vocabulary": 15016.0,
+      "vocab": 4096.0,
+      "oov": 0.08376315246544254
+    },
+    "ur": {
+      "mean": 16.14986,
+      "median": 16.0,
+      "raw_vocabulary": 13036.0,
+      "vocab": 4096.0,
+      "oov": 0.06494584388098104
+    }
+  },
+  "diagnostics": {
+    "GRU greedy": {
+      "unknown_sentences": 1500,
+      "repeated_bigram_sentences": 1157
+    },
+    "GRU beam-4": {
+      "unknown_sentences": 1216,
+      "repeated_bigram_sentences": 931
+    }
+  }
+}
